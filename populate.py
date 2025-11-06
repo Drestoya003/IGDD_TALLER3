@@ -117,7 +117,6 @@ daily_summary = df.groupby('pickup_date').agg({
 #Método de pago más usado
 # Contar los valores existentes
 payment_counts = df['payment_type'].value_counts().sort_index()
-
 # Asegurar que todos los valores de 0 a 6 estén presentes
 payment_counts = payment_counts.reindex(range(7), fill_value=0)
 
@@ -126,31 +125,28 @@ payment_counts = payment_counts.reindex(range(7), fill_value=0)
 df['hour'] = df['tpep_pickup_datetime'].dt.hour
 surcharge_count = df[df['congestion_surcharge'] > 0].groupby('hour').size().reset_index(name='count')
 #------------------------------------------------------
-#Se suben los archivos como .parquet al bucket de S3
+#Se suben los archivos como .csv al bucket de S3
 #------------------------------------------------------
 #resumen diario de los viajes en taxi por la distancia recorrida, el monto total y conteo de pasajeros
-buffer = BytesIO()
-daily_summary.to_parquet(buffer)
-buffer.seek(0)
-s3.upload_fileobj(buffer, bucket_name, "curated/daily_summary_curated.parquet")
-print("Daily summary uploaded to curated folder")
+#buffer = BytesIO()
+#daily_summary.to_csv(buffer, index=False)
+#buffer.seek(0)
+#s3.upload_fileobj(buffer, bucket_name, f"curated/{file_name}-daily.csv")
+#print("Daily summary uploaded to curated folder")
 
 # contabilidad de los métodos de pago
 buffer = BytesIO()
-payment_counts.to_frame('count').to_parquet(buffer)
+payment_counts.to_frame('count').to_csv(buffer)
 buffer.seek(0)
-s3.upload_fileobj(buffer, bucket_name, "curated/payment_counts_curated.parquet")
+s3.upload_fileobj(buffer, bucket_name, f"curated/{file_name}-payment.csv")
 print("Payment counts uploaded to curated folder")
 
 # a que horas se suele pagar más por el recargo de congestión
-buffer = BytesIO()
-surcharge_count.to_parquet(buffer)
-buffer.seek(0)
-s3.upload_fileobj(buffer, bucket_name, "curated/surcharge_count_curated.parquet")
-print("Surcharge count uploaded to curated folder")
-
-
-
+#buffer = BytesIO()
+#surcharge_count.to_csv(buffer, index=False)
+#buffer.seek(0)
+#s3.upload_fileobj(buffer, bucket_name, f"curated/{file_name}-surcharge.csv")
+#print("Surcharge count uploaded to curated folder")
 
 
 
